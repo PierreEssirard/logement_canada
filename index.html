@@ -27,11 +27,20 @@
 </head>
 <body class="bg-gray-50">
     
+    <!-- Affichage des erreurs critiques pour éviter la page blanche muette -->
+    <div id="error-log" style="color: #b91c1c; background-color: #fee2e2; padding: 20px; font-weight: bold; font-family: monospace; display: none; margin: 20px; border-radius: 8px; border: 1px solid #f87171;"></div>
+    <script>
+        window.addEventListener('error', function(e) {
+            document.getElementById('error-log').style.display = 'block';
+            document.getElementById('error-log').innerText = 'Erreur JavaScript détectée : ' + e.message;
+        });
+    </script>
+
     <!-- C'est ici que l'application React va s'afficher -->
     <div id="root"></div>
 
-    <!-- Script principal de l'application -->
-    <script type="text/babel" data-type="module">
+    <!-- Script principal de l'application (Ajout de data-presets="react" pour bloquer le crash des imports) -->
+    <script type="text/babel" data-type="module" data-presets="react">
         import React, { useState, useEffect } from 'react';
         import { createRoot } from 'react-dom/client';
         import { Home, DollarSign, MapPin, ExternalLink, Calendar, Info, CheckCircle2, Clock, XCircle, Search, Star, Plus, Trash2, X } from 'lucide-react';
