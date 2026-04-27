@@ -4,14 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🍁 Chasse à l'Appart' Canada</title>
-    
-    <!-- Tailwind CSS pour le style -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Babel pour traduire le JSX dans le navigateur -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    
-    <!-- Import Map : Indique au navigateur où trouver React, Lucide et Firebase -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
     <script type="importmap">
     {
       "imports": {
@@ -24,31 +20,310 @@
       }
     }
     </script>
-</head>
-<body class="bg-gray-50">
-    
-    <!-- Affichage des erreurs critiques pour éviter la page blanche muette -->
-    <div id="error-log" style="color: #b91c1c; background-color: #fee2e2; padding: 20px; font-weight: bold; font-family: monospace; display: none; margin: 20px; border-radius: 8px; border: 1px solid #f87171;"></div>
-    <script>
-        window.addEventListener('error', function(e) {
-            document.getElementById('error-log').style.display = 'block';
-            document.getElementById('error-log').innerText = 'Erreur JavaScript détectée : ' + e.message;
-        });
-    </script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-    <!-- C'est ici que l'application React va s'afficher -->
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --cream: #F7F3EC;
+        --warm-white: #FDFAF5;
+        --ink: #1C1A17;
+        --ink-60: rgba(28,26,23,0.6);
+        --ink-30: rgba(28,26,23,0.3);
+        --ink-10: rgba(28,26,23,0.1);
+        --maple: #C94B1B;
+        --maple-light: #F5E8E1;
+        --maple-mid: #E8A080;
+        --forest: #2C5F3A;
+        --forest-light: #E4EEE7;
+        --sky: #2B5FA6;
+        --sky-light: #E4EDF7;
+        --amber: #B87820;
+        --amber-light: #F5EDD8;
+        --border: rgba(28,26,23,0.12);
+        --shadow: 0 2px 12px rgba(28,26,23,0.08);
+        --shadow-lg: 0 8px 32px rgba(28,26,23,0.12);
+        --font-display: 'Fraunces', Georgia, serif;
+        --font-body: 'DM Sans', system-ui, sans-serif;
+        --r: 10px;
+        --r-lg: 16px;
+      }
+
+      html { font-size: 15px; }
+      body { background: var(--cream); font-family: var(--font-body); color: var(--ink); min-height: 100vh; }
+
+      #error-log { color: #b91c1c; background: #fee2e2; padding: 20px; font-weight: bold; font-family: monospace; display: none; margin: 20px; border-radius: 8px; }
+
+      /* ---- SCROLLBAR ---- */
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: var(--ink-30); border-radius: 99px; }
+
+      /* ---- LAYOUT ---- */
+      .app-shell { max-width: 1280px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+      /* ---- HEADER ---- */
+      .header { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 2.5rem; }
+      .header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+      .logo-line { display: flex; align-items: center; gap: 0.75rem; }
+      .leaf-badge {
+        width: 44px; height: 44px; background: var(--maple); color: white;
+        border-radius: var(--r); display: flex; align-items: center; justify-content: center;
+        font-size: 20px; flex-shrink: 0; letter-spacing: -1px;
+      }
+      .app-title {
+        font-family: var(--font-display); font-size: 2rem; font-weight: 400;
+        color: var(--ink); line-height: 1.1; letter-spacing: -0.5px;
+      }
+      .app-title em { font-style: italic; color: var(--maple); }
+      .sync-pill {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        font-size: 0.72rem; font-weight: 500; letter-spacing: 0.03em; text-transform: uppercase;
+        padding: 0.3rem 0.75rem; border-radius: 99px;
+        background: var(--forest-light); color: var(--forest);
+        border: 1px solid rgba(44,95,58,0.2);
+      }
+      .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--forest); animation: pulse 2s infinite; }
+      @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+      .header-sub { font-size: 0.85rem; color: var(--ink-60); font-weight: 300; margin-top: 0.4rem; }
+
+      /* ---- STATS ROW ---- */
+      .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+      .stat-card {
+        background: var(--warm-white); border: 1px solid var(--border); border-radius: var(--r-lg);
+        padding: 1.25rem 1.5rem; position: relative; overflow: hidden;
+        transition: transform 0.15s, box-shadow 0.15s;
+      }
+      .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+      .stat-card::before {
+        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        border-radius: var(--r-lg) var(--r-lg) 0 0;
+      }
+      .stat-card.blue::before { background: var(--sky); }
+      .stat-card.maple::before { background: var(--maple); }
+      .stat-card.forest::before { background: var(--forest); }
+      .stat-card.amber::before { background: var(--amber); }
+      .stat-label { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-60); margin-bottom: 0.5rem; }
+      .stat-value { font-family: var(--font-display); font-size: 2rem; font-weight: 400; color: var(--ink); line-height: 1; }
+      .stat-sub { font-size: 0.75rem; color: var(--ink-60); margin-top: 0.3rem; }
+
+      /* ---- TOOLBAR ---- */
+      .toolbar {
+        background: var(--warm-white); border: 1px solid var(--border); border-radius: var(--r-lg);
+        padding: 1rem 1.25rem; display: flex; align-items: center; gap: 1rem;
+        justify-content: space-between; flex-wrap: wrap; margin-bottom: 0; 
+        border-bottom: none; border-radius: var(--r-lg) var(--r-lg) 0 0;
+      }
+      .search-wrap { position: relative; flex: 1; min-width: 220px; max-width: 380px; }
+      .search-icon { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--ink-60); pointer-events: none; }
+      .search-input {
+        width: 100%; padding: 0.6rem 1rem 0.6rem 2.5rem;
+        font-family: var(--font-body); font-size: 0.88rem;
+        background: var(--cream); border: 1px solid var(--border);
+        border-radius: var(--r); color: var(--ink); outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      .search-input::placeholder { color: var(--ink-60); }
+      .search-input:focus { border-color: var(--maple-mid); box-shadow: 0 0 0 3px rgba(201,75,27,0.1); }
+      
+      .filter-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+      .filter-tab {
+        padding: 0.4rem 0.85rem; border-radius: 99px; font-size: 0.78rem; font-weight: 500;
+        border: 1px solid var(--border); background: transparent; color: var(--ink-60);
+        cursor: pointer; transition: all 0.15s; white-space: nowrap;
+      }
+      .filter-tab:hover { border-color: var(--ink-30); color: var(--ink); }
+      .filter-tab.active { background: var(--ink); color: white; border-color: var(--ink); }
+
+      .btn-add {
+        display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.25rem;
+        background: var(--maple); color: white; border: none; border-radius: var(--r);
+        font-family: var(--font-body); font-size: 0.88rem; font-weight: 500;
+        cursor: pointer; transition: background 0.15s, transform 0.1s;
+        white-space: nowrap;
+      }
+      .btn-add:hover { background: #A8381A; }
+      .btn-add:active { transform: scale(0.98); }
+
+      /* ---- TABLE ---- */
+      .table-wrap {
+        background: var(--warm-white); border: 1px solid var(--border); border-top: none;
+        border-radius: 0 0 var(--r-lg) var(--r-lg); overflow: hidden;
+      }
+      .table-scroll { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+      thead { background: var(--cream); }
+      th {
+        padding: 0.75rem 1rem; text-align: left; font-size: 0.7rem; font-weight: 500;
+        letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-60);
+        white-space: nowrap; border-bottom: 1px solid var(--border);
+      }
+      td { padding: 1rem; vertical-align: middle; border-bottom: 1px solid rgba(28,26,23,0.06); }
+      tr:last-child td { border-bottom: none; }
+      tbody tr { transition: background 0.1s; }
+      tbody tr:hover { background: var(--cream); }
+      tbody tr:hover .del-btn { opacity: 1; }
+
+      /* ---- CELLS ---- */
+      .addr-main { font-weight: 500; color: var(--ink); display: flex; align-items: center; gap: 0.4rem; }
+      .addr-sub { font-size: 0.78rem; color: var(--ink-60); margin-top: 0.2rem; display: flex; align-items: center; gap: 0.3rem; }
+      .ext-link { color: var(--sky); opacity: 0.7; transition: opacity 0.15s; }
+      .ext-link:hover { opacity: 1; }
+
+      .type-badge {
+        display: inline-block; padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-weight: 500;
+      }
+      .meuble-yes { background: var(--sky-light); color: var(--sky); }
+      .meuble-no { background: var(--cream); color: var(--ink-60); border: 1px solid var(--border); }
+
+      .rent-val { font-family: var(--font-display); font-size: 1.2rem; font-weight: 400; color: var(--ink); }
+      .rent-sub { font-size: 0.72rem; color: var(--ink-60); }
+
+      .charges-yes { color: var(--forest); font-size: 0.82rem; font-weight: 500; }
+      .charges-no { color: var(--amber); font-size: 0.82rem; font-weight: 500; }
+
+      /* ---- STATUS BADGES ---- */
+      .status-pill {
+        display: inline-flex; align-items: center; gap: 0.35rem;
+        padding: 0.3rem 0.75rem; border-radius: 99px; font-size: 0.75rem; font-weight: 500;
+        white-space: nowrap;
+      }
+      .s-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+      .s-contact { background: var(--cream); color: var(--ink-60); border: 1px solid var(--border); }
+      .s-contact .s-dot { background: var(--ink-30); }
+      .s-contacted { background: var(--sky-light); color: var(--sky); }
+      .s-contacted .s-dot { background: var(--sky); }
+      .s-visite { background: var(--amber-light); color: var(--amber); }
+      .s-visite .s-dot { background: var(--amber); }
+      .s-attente { background: #F0EAF7; color: #7C3FA6; }
+      .s-attente .s-dot { background: #7C3FA6; }
+      .s-accept { background: var(--forest-light); color: var(--forest); }
+      .s-accept .s-dot { background: var(--forest); }
+      .s-refuse { background: #FEECEC; color: #B52727; }
+      .s-refuse .s-dot { background: #B52727; }
+
+      /* ---- STARS ---- */
+      .stars { display: flex; gap: 1px; }
+      .star { font-size: 12px; }
+      .star-on { color: #E8A020; }
+      .star-off { color: var(--ink-10); }
+
+      /* ---- NOTES ---- */
+      .note-text { font-size: 0.82rem; color: var(--ink-60); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .contact-text { font-size: 0.72rem; color: var(--ink-60); margin-top: 0.25rem; }
+
+      /* ---- DEL BTN ---- */
+      .del-btn {
+        opacity: 0; padding: 0.4rem; border-radius: 8px; border: none;
+        background: transparent; color: var(--ink-60); cursor: pointer;
+        transition: all 0.15s;
+      }
+      .del-btn:hover { background: #FEECEC; color: #B52727; }
+
+      /* ---- EMPTY STATE ---- */
+      .empty-state { padding: 4rem 2rem; text-align: center; }
+      .empty-icon {
+        width: 72px; height: 72px; border-radius: 20px; background: var(--maple-light);
+        margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center;
+        font-size: 28px;
+      }
+      .empty-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 400; color: var(--ink); margin-bottom: 0.5rem; }
+      .empty-sub { font-size: 0.88rem; color: var(--ink-60); line-height: 1.5; }
+
+      /* ---- MODAL ---- */
+      .modal-bg {
+        position: fixed; inset: 0; background: rgba(28,26,23,0.5); backdrop-filter: blur(4px);
+        display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 100;
+        animation: fadein 0.15s ease;
+      }
+      @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+      .modal-box {
+        background: var(--warm-white); border-radius: var(--r-lg); box-shadow: var(--shadow-lg);
+        width: 100%; max-width: 640px; max-height: 92vh; display: flex; flex-direction: column;
+        animation: slidein 0.2s cubic-bezier(0.34,1.56,0.64,1);
+        border: 1px solid var(--border);
+      }
+      @keyframes slidein { from { transform: translateY(16px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+      .modal-head {
+        padding: 1.5rem 1.75rem 1.25rem; border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .modal-title { font-family: var(--font-display); font-size: 1.4rem; font-weight: 400; }
+      .modal-close {
+        width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+        background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        color: var(--ink-60); transition: all 0.15s;
+      }
+      .modal-close:hover { background: var(--cream); color: var(--ink); }
+      .modal-body { padding: 1.5rem 1.75rem; overflow-y: auto; flex: 1; }
+      .modal-foot {
+        padding: 1rem 1.75rem; border-top: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem;
+        background: var(--cream); border-radius: 0 0 var(--r-lg) var(--r-lg);
+      }
+
+      /* ---- FORM ---- */
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+      .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+      .form-group.full { grid-column: 1 / -1; }
+      .form-label { font-size: 0.78rem; font-weight: 500; color: var(--ink-60); letter-spacing: 0.02em; }
+      .form-input, .form-select, .form-textarea {
+        padding: 0.6rem 0.9rem; border-radius: var(--r); border: 1px solid var(--border);
+        background: var(--warm-white); font-family: var(--font-body); font-size: 0.88rem; color: var(--ink);
+        outline: none; transition: border-color 0.15s, box-shadow 0.15s; width: 100%;
+      }
+      .form-input:focus, .form-select:focus, .form-textarea:focus {
+        border-color: var(--maple-mid); box-shadow: 0 0 0 3px rgba(201,75,27,0.1);
+      }
+      .form-textarea { resize: vertical; min-height: 80px; }
+      .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; padding-right: 2rem; }
+
+      /* ---- SECTION DIVIDER ---- */
+      .form-section { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+      .form-section-title { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-60); margin-bottom: 0.85rem; }
+
+      /* ---- STAR PICKER ---- */
+      .star-picker { display: flex; gap: 6px; }
+      .star-btn { font-size: 20px; background: none; border: none; cursor: pointer; line-height: 1; padding: 0 2px; transition: transform 0.1s; }
+      .star-btn:hover { transform: scale(1.2); }
+
+      /* ---- BUTTONS ---- */
+      .btn-cancel {
+        padding: 0.6rem 1.2rem; border-radius: var(--r); border: 1px solid var(--border);
+        background: transparent; font-family: var(--font-body); font-size: 0.88rem;
+        color: var(--ink-60); cursor: pointer; transition: all 0.15s;
+      }
+      .btn-cancel:hover { background: var(--cream); color: var(--ink); }
+      .btn-save {
+        padding: 0.6rem 1.4rem; border-radius: var(--r); border: none;
+        background: var(--maple); color: white;
+        font-family: var(--font-body); font-size: 0.88rem; font-weight: 500;
+        cursor: pointer; transition: background 0.15s; display: flex; align-items: center; gap: 0.5rem;
+      }
+      .btn-save:hover { background: #A8381A; }
+
+      @media (max-width: 640px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .stats-row { grid-template-columns: 1fr 1fr; }
+        .app-title { font-size: 1.5rem; }
+        .toolbar { flex-direction: column; align-items: stretch; }
+        .search-wrap { max-width: 100%; }
+      }
+    </style>
+</head>
+<body>
+    <div id="error-log"></div>
     <div id="root"></div>
 
-    <!-- Script principal de l'application (Ajout de data-presets="react" pour bloquer le crash des imports) -->
     <script type="text/babel" data-type="module" data-presets="react">
         import React, { useState, useEffect } from 'react';
         import { createRoot } from 'react-dom/client';
-        import { Home, DollarSign, MapPin, ExternalLink, Calendar, Info, CheckCircle2, Clock, XCircle, Search, Star, Plus, Trash2, X } from 'lucide-react';
+        import { Home, DollarSign, MapPin, ExternalLink, Calendar, Search, Plus, Trash2, X, CheckCircle2, TrendingUp } from 'lucide-react';
         import { initializeApp } from 'firebase/app';
         import { getAuth, signInAnonymously, onAuthStateChanged } from 'firebase/auth';
         import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, doc } from 'firebase/firestore';
 
-        // VOS CLÉS FIREBASE (récupérées de votre code)
         const firebaseConfig = {
           apiKey: "AIzaSyBo8TMGQXxTaX7fkOqrCzkbNGvaprCvuN4",
           authDomain: "canada-39a27.firebaseapp.com",
@@ -63,389 +338,354 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
+        const STATUTS = ['À contacter','Contacté','Visite planifiée','En attente de réponse','Accepté','Refusé'];
+        const FILTRES = ['Tous','À contacter','Contacté','Visite planifiée','Accepté','Refusé'];
+
+        const STATUT_MAP = {
+          'À contacter': { cls: 's-contact', label: 'À contacter' },
+          'Contacté': { cls: 's-contacted', label: 'Contacté' },
+          'Visite planifiée': { cls: 's-visite', label: 'Visite planifiée' },
+          'En attente de réponse': { cls: 's-attente', label: 'En attente' },
+          'Accepté': { cls: 's-accept', label: 'Accepté' },
+          'Refusé': { cls: 's-refuse', label: 'Refusé' },
+        };
+
+        function StatusPill({ s }) {
+          const m = STATUT_MAP[s] || { cls: 's-contact', label: s };
+          return (
+            <span className={`status-pill ${m.cls}`}>
+              <span className="s-dot"/>
+              {m.label}
+            </span>
+          );
+        }
+
+        function Stars({ n }) {
+          return (
+            <div className="stars">
+              {[1,2,3,4,5].map(i => (
+                <span key={i} className={`star ${i <= n ? 'star-on' : 'star-off'}`}>★</span>
+              ))}
+            </div>
+          );
+        }
+
+        function StarPicker({ value, onChange }) {
+          const [hover, setHover] = useState(0);
+          return (
+            <div className="star-picker">
+              {[1,2,3,4,5].map(i => (
+                <button key={i} type="button" className="star-btn"
+                  style={{ color: i <= (hover || value) ? '#E8A020' : '#D0CBC0' }}
+                  onMouseEnter={() => setHover(i)}
+                  onMouseLeave={() => setHover(0)}
+                  onClick={() => onChange(i)}>★</button>
+              ))}
+            </div>
+          );
+        }
+
+        const emptyForm = {
+          adresse:'', url:'', quartier:'', loyer:'', type:'3 1/2 (1 chambre)',
+          meuble:'Oui', charges:'Oui', distance:'', contact:'',
+          statut:'À contacter', note:3, commentaires:''
+        };
+
         function App() {
           const [user, setUser] = useState(null);
           const [apartments, setApartments] = useState([]);
-          const [searchTerm, setSearchTerm] = useState("");
+          const [searchTerm, setSearchTerm] = useState('');
+          const [filtre, setFiltre] = useState('Tous');
           const [isModalOpen, setIsModalOpen] = useState(false);
           const [isLoading, setIsLoading] = useState(true);
+          const [formData, setFormData] = useState(emptyForm);
 
-          const [formData, setFormData] = useState({
-            adresse: "", url: "", quartier: "", loyer: "", type: "3 1/2", 
-            meuble: "Oui", charges: "Non", distance: "", contact: "", 
-            statut: "À contacter", note: 3, commentaires: ""
-          });
-
-          // 1. Authentification Anonyme Automatique
           useEffect(() => {
-            const initAuth = async () => {
-              try {
-                await signInAnonymously(auth);
-              } catch (error) {
-                console.error("Erreur d'authentification:", error);
-              }
-            };
-            initAuth();
-
-            const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-              setUser(currentUser);
-            });
-            return () => unsubscribe();
+            signInAnonymously(auth).catch(console.error);
+            return onAuthStateChanged(auth, u => setUser(u));
           }, []);
 
-          // 2. Récupération des données Firestore
           useEffect(() => {
             if (!user) return;
-            const collectionRef = collection(db, 'apartments');
-            const unsubscribe = onSnapshot(collectionRef, (snapshot) => {
-              const aptsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-              aptsData.sort((a, b) => b.createdAt - a.createdAt);
-              setApartments(aptsData);
+            return onSnapshot(collection(db, 'apartments'), snap => {
+              const data = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+              data.sort((a,b) => b.createdAt - a.createdAt);
+              setApartments(data);
               setIsLoading(false);
-            }, (error) => {
-              console.error("Erreur Firestore:", error);
-              setIsLoading(false);
-            });
-            return () => unsubscribe();
+            }, err => { console.error(err); setIsLoading(false); });
           }, [user]);
 
-          // 3. Ajouter un appartement
-          const handleAddApartment = async (e) => {
+          const handleSave = async (e) => {
             e.preventDefault();
             if (!user) return;
-            try {
-              const collectionRef = collection(db, 'apartments');
-              await addDoc(collectionRef, {
-                ...formData,
-                loyer: Number(formData.loyer),
-                note: Number(formData.note),
-                createdAt: Date.now(),
-                addedBy: user.uid
-              });
-              setIsModalOpen(false);
-              setFormData({
-                adresse: "", url: "", quartier: "", loyer: "", type: "3 1/2", 
-                meuble: "Oui", charges: "Non", distance: "", contact: "", 
-                statut: "À contacter", note: 3, commentaires: ""
-              });
-            } catch (error) {
-              console.error("Erreur ajout:", error);
-            }
+            await addDoc(collection(db,'apartments'), {
+              ...formData, loyer: Number(formData.loyer), note: Number(formData.note),
+              createdAt: Date.now(), addedBy: user.uid
+            });
+            setIsModalOpen(false);
+            setFormData(emptyForm);
           };
 
-          // 4. Supprimer un appartement
           const handleDelete = async (id) => {
             if (!user) return;
-            try {
-              await deleteDoc(doc(db, 'apartments', id));
-            } catch (error) {
-              console.error("Erreur suppression:", error);
-            }
+            await deleteDoc(doc(db,'apartments',id));
           };
 
-          // Helpers UI
-          const getStatusBadge = (status) => {
-            switch (status) {
-              case 'À contacter': return <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-semibold flex items-center gap-1 w-max"><Clock size={12}/> À contacter</span>;
-              case 'Contacté': return <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold flex items-center gap-1 w-max"><Info size={12}/> Contacté</span>;
-              case 'Visite planifiée': return <span className="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold flex items-center gap-1 w-max"><Calendar size={12}/> Visite planifiée</span>;
-              case 'Accepté': return <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold flex items-center gap-1 w-max"><CheckCircle2 size={12}/> Accepté</span>;
-              case 'Refusé': return <span className="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-semibold flex items-center gap-1 w-max"><XCircle size={12}/> Refusé</span>;
-              default: return <span className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-semibold w-max">{status}</span>;
-            }
-          };
+          const f = v => ({ target: { value: v } });
+          const set = k => e => setFormData(d => ({ ...d, [k]: e.target.value }));
 
-          const getChargesBadge = (charges) => {
-            if (charges.toLowerCase().includes('oui') || charges.toLowerCase().includes('inclus')) {
-              return <span className="text-green-600 font-medium text-sm">✅ Inclus</span>;
-            }
-            return <span className="text-orange-500 font-medium text-sm">⚠️ {charges}</span>;
-          };
+          const visible = apartments.filter(a => {
+            const q = searchTerm.toLowerCase();
+            const matchSearch = !q || a.quartier?.toLowerCase().includes(q) || a.adresse?.toLowerCase().includes(q);
+            const matchFiltre = filtre === 'Tous' || a.statut === filtre;
+            return matchSearch && matchFiltre;
+          });
 
-          const renderStars = (rating) => {
-            return (
-              <div className="flex">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={14} className={i < rating ? "text-yellow-400 fill-yellow-400" : "text-gray-300"} />
-                ))}
-              </div>
-            );
-          };
-
-          const filteredApps = apartments.filter(app => 
-            app.quartier?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-            app.adresse?.toLowerCase().includes(searchTerm.toLowerCase())
-          );
-
-          const avgRent = apartments.length > 0 
-            ? Math.round(apartments.reduce((acc, curr) => acc + (Number(curr.loyer) || 0), 0) / apartments.length)
+          const avgRent = apartments.length
+            ? Math.round(apartments.reduce((s,a) => s + Number(a.loyer||0), 0) / apartments.length)
             : 0;
+          const nbVisites = apartments.filter(a => ['Visite planifiée','Accepté'].includes(a.statut)).length;
+          const nbAcceptes = apartments.filter(a => a.statut === 'Accepté').length;
 
           return (
-            <div className="min-h-screen bg-gray-50 p-4 md:p-8 font-sans text-gray-800">
-              <div className="max-w-7xl mx-auto mb-8">
-                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2 flex items-center gap-3">
-                  🍁 Chasse à l'Appart' - Canada
-                </h1>
-                <p className="text-gray-500 font-medium flex items-center gap-2">
-                  Session Automne/Hiver : 28 Août - 28 Décembre 
-                  {user ? <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">En ligne (Sync)</span> : <span className="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full">Connexion...</span>}
-                </p>
+            <div className="app-shell">
+              {/* HEADER */}
+              <div className="header">
+                <div className="header-top">
+                  <div className="logo-line">
+                    <div className="leaf-badge">🍁</div>
+                    <h1 className="app-title">Chasse à l'<em>Appart'</em></h1>
+                  </div>
+                  {user
+                    ? <div className="sync-pill"><span className="sync-dot"/>Synchronisé</div>
+                    : <div className="sync-pill" style={{background:'var(--amber-light)',color:'var(--amber)',borderColor:'rgba(184,120,32,0.2)'}}>Connexion…</div>
+                  }
+                </div>
+                <p className="header-sub">Canada · Session Automne/Hiver · 28 Août – 28 Décembre 2024</p>
               </div>
 
-              <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-                  <div className="p-3 bg-blue-50 text-blue-600 rounded-xl">
-                    <Home size={24} />
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500 font-medium">Apparts trouvés</p>
-                    <p className="text-2xl font-bold">{apartments.length}</p>
-                  </div>
+              {/* STATS */}
+              <div className="stats-row">
+                <div className="stat-card blue">
+                  <div className="stat-label">Appartements</div>
+                  <div className="stat-value">{apartments.length}</div>
+                  <div className="stat-sub">trouvés au total</div>
                 </div>
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-                  <div className="p-3 bg-green-50 text-green-600 rounded-xl">
-                    <DollarSign size={24} />
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500 font-medium">Loyer Moyen</p>
-                    <p className="text-2xl font-bold">{avgRent} $</p>
-                  </div>
+                <div className="stat-card maple">
+                  <div className="stat-label">Loyer moyen</div>
+                  <div className="stat-value">{avgRent > 0 ? avgRent.toLocaleString('fr-CA') : '—'} $</div>
+                  <div className="stat-sub">par mois</div>
                 </div>
-                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-                  <div className="p-3 bg-purple-50 text-purple-600 rounded-xl">
-                    <Calendar size={24} />
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500 font-medium">Durée du séjour</p>
-                    <p className="text-xl font-bold">4 Mois</p>
-                  </div>
+                <div className="stat-card amber">
+                  <div className="stat-label">Visites</div>
+                  <div className="stat-value">{nbVisites}</div>
+                  <div className="stat-sub">planifiées ou confirmées</div>
+                </div>
+                <div className="stat-card forest">
+                  <div className="stat-label">Acceptés</div>
+                  <div className="stat-value">{nbAcceptes}</div>
+                  <div className="stat-sub">coup de cœur</div>
                 </div>
               </div>
 
-              <div className="max-w-7xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-                <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50/50">
-                  <div className="relative w-full sm:w-72">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-                    <input 
-                      type="text" 
-                      placeholder="Rechercher un quartier ou adresse..." 
-                      className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                    />
+              {/* TOOLBAR + TABLE */}
+              <div>
+                <div className="toolbar">
+                  <div style={{display:'flex',gap:'0.75rem',alignItems:'center',flexWrap:'wrap',flex:1}}>
+                    <div className="search-wrap">
+                      <Search className="search-icon" size={15}/>
+                      <input className="search-input" placeholder="Quartier, adresse…"
+                        value={searchTerm} onChange={e => setSearchTerm(e.target.value)}/>
+                    </div>
+                    <div className="filter-tabs">
+                      {FILTRES.map(f2 => (
+                        <button key={f2} className={`filter-tab${filtre===f2?' active':''}`} onClick={() => setFiltre(f2)}>{f2}</button>
+                      ))}
+                    </div>
                   </div>
-                  <button 
-                    onClick={() => setIsModalOpen(true)}
-                    className="w-full sm:w-auto bg-gray-900 hover:bg-gray-800 text-white px-5 py-2 rounded-xl text-sm font-medium transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Plus size={16} /> Nouvel Appartement
+                  <button className="btn-add" onClick={() => setIsModalOpen(true)}>
+                    <Plus size={15}/> Ajouter
                   </button>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
-                        <th className="p-4 font-semibold whitespace-nowrap">Adresse & Quartier</th>
-                        <th className="p-4 font-semibold">Détails</th>
-                        <th className="p-4 font-semibold whitespace-nowrap">Loyer ($)</th>
-                        <th className="p-4 font-semibold">Charges</th>
-                        <th className="p-4 font-semibold">Statut</th>
-                        <th className="p-4 font-semibold">Note</th>
-                        <th className="p-4 font-semibold">Notes / Contact</th>
-                        <th className="p-4 font-semibold"></th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100 text-sm">
-                      {isLoading ? (
+                <div className="table-wrap">
+                  <div className="table-scroll">
+                    <table>
+                      <thead>
                         <tr>
-                          <td colSpan="8" className="p-8 text-center text-gray-400">Connexion à la base de données...</td>
+                          <th>Adresse</th>
+                          <th>Type</th>
+                          <th>Loyer</th>
+                          <th>Charges</th>
+                          <th>Statut</th>
+                          <th>Note</th>
+                          <th>Remarques</th>
+                          <th></th>
                         </tr>
-                      ) : filteredApps.length === 0 ? (
-                        <tr>
-                          <td colSpan="8" className="p-12 text-center flex flex-col items-center justify-center text-gray-500">
-                            <Home size={48} className="text-gray-300 mb-4" />
-                            <p className="text-lg font-medium">Aucun appartement trouvé</p>
-                            <p className="text-sm mt-1">Cliquez sur "Nouvel Appartement" pour ajouter votre première trouvaille.</p>
-                          </td>
-                        </tr>
-                      ) : (
-                        filteredApps.map((app) => (
-                          <tr key={app.id} className="hover:bg-gray-50/80 transition-colors group">
-                            <td className="p-4">
-                              <div className="font-medium text-gray-900 mb-1 flex items-center gap-2">
-                                {app.adresse || "Adresse non précisée"}
-                                {app.url && (
-                                  <a href={app.url} target="_blank" rel="noreferrer" className="text-blue-500 hover:text-blue-700 transition-colors">
-                                    <ExternalLink size={14} />
-                                  </a>
-                                )}
+                      </thead>
+                      <tbody>
+                        {isLoading ? (
+                          <tr><td colSpan="8" style={{padding:'3rem',textAlign:'center',color:'var(--ink-60)',fontStyle:'italic'}}>Connexion en cours…</td></tr>
+                        ) : visible.length === 0 ? (
+                          <tr><td colSpan="8">
+                            <div className="empty-state">
+                              <div className="empty-icon">🏠</div>
+                              <div className="empty-title">Aucun logement ici</div>
+                              <p className="empty-sub">
+                                {searchTerm || filtre !== 'Tous'
+                                  ? 'Aucun résultat pour ces filtres. Essayez de les modifier.'
+                                  : 'Cliquez sur « Ajouter » pour enregistrer votre premier logement.'}
+                              </p>
+                            </div>
+                          </td></tr>
+                        ) : visible.map(a => (
+                          <tr key={a.id}>
+                            <td>
+                              <div className="addr-main">
+                                {a.adresse || 'Adresse inconnue'}
+                                {a.url && <a className="ext-link" href={a.url} target="_blank" rel="noreferrer"><ExternalLink size={13}/></a>}
                               </div>
-                              <div className="text-gray-500 text-xs flex items-center gap-1">
-                                <MapPin size={12} /> {app.quartier} • {app.distance} du métro
-                              </div>
-                            </td>
-                            <td className="p-4">
-                              <div className="flex flex-col gap-1">
-                                <span className="font-medium text-gray-700">{app.type}</span>
-                                {app.meuble === "Oui" ? (
-                                  <span className="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded w-max">Meublé</span>
-                                ) : (
-                                  <span className="text-xs text-red-600 bg-red-50 px-2 py-0.5 rounded w-max">Non meublé</span>
-                                )}
+                              <div className="addr-sub">
+                                <MapPin size={11}/> {a.quartier}
+                                {a.distance && <span>· {a.distance}</span>}
                               </div>
                             </td>
-                            <td className="p-4">
-                              <div className="font-bold text-gray-900 text-base">{app.loyer} $</div>
-                              <div className="text-xs text-gray-400">/ mois</div>
+                            <td>
+                              <div style={{marginBottom:'0.3rem',fontWeight:500,fontSize:'0.88rem'}}>{a.type}</div>
+                              <span className={`type-badge ${a.meuble === 'Oui' ? 'meuble-yes' : 'meuble-no'}`}>
+                                {a.meuble === 'Oui' ? 'Meublé' : a.meuble === 'Semi-meublé (Électros seuls)' ? 'Semi-meublé' : 'Non meublé'}
+                              </span>
                             </td>
-                            <td className="p-4">
-                              {getChargesBadge(app.charges)}
+                            <td>
+                              <div className="rent-val">{Number(a.loyer).toLocaleString('fr-CA')} $</div>
+                              <div className="rent-sub">/ mois</div>
                             </td>
-                            <td className="p-4">
-                              {getStatusBadge(app.statut)}
+                            <td>
+                              {(a.charges||'').toLowerCase().includes('oui') || (a.charges||'').toLowerCase().includes('inclus')
+                                ? <span className="charges-yes">✓ Incluses</span>
+                                : <span className="charges-no">⚠ {a.charges}</span>
+                              }
                             </td>
-                            <td className="p-4">
-                              {renderStars(app.note)}
+                            <td><StatusPill s={a.statut}/></td>
+                            <td><Stars n={a.note}/></td>
+                            <td style={{minWidth:'180px',maxWidth:'240px'}}>
+                              <div className="note-text">{a.commentaires || '—'}</div>
+                              {a.contact && <div className="contact-text">👤 {a.contact}</div>}
                             </td>
-                            <td className="p-4 max-w-xs">
-                              <div className="text-sm text-gray-600 line-clamp-2" title={app.commentaires}>
-                                {app.commentaires || "-"}
-                              </div>
-                              <div className="text-xs text-gray-400 mt-1 font-medium">
-                                Contact: {app.contact || "-"}
-                              </div>
-                            </td>
-                            <td className="p-4 text-right">
-                              <button 
-                                onClick={() => handleDelete(app.id)}
-                                className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
-                                title="Supprimer"
-                              >
-                                <Trash2 size={16} />
+                            <td>
+                              <button className="del-btn" onClick={() => handleDelete(a.id)} title="Supprimer">
+                                <Trash2 size={15}/>
                               </button>
                             </td>
                           </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
 
+              {/* MODAL */}
               {isModalOpen && (
-                <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-                  <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
-                    <div className="flex justify-between items-center p-5 border-b border-gray-100 bg-gray-50/50">
-                      <h2 className="text-xl font-bold text-gray-900">Ajouter un logement</h2>
-                      <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 p-1.5 rounded-full transition-colors">
-                        <X size={20} />
-                      </button>
+                <div className="modal-bg" onClick={e => { if(e.target === e.currentTarget) setIsModalOpen(false); }}>
+                  <div className="modal-box">
+                    <div className="modal-head">
+                      <h2 className="modal-title">Nouveau logement</h2>
+                      <button className="modal-close" onClick={() => setIsModalOpen(false)}><X size={16}/></button>
                     </div>
-                    
-                    <div className="p-6 overflow-y-auto">
-                      <form id="add-form" onSubmit={handleAddApartment} className="space-y-5">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                          <div className="col-span-1 md:col-span-2">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Adresse complète</label>
-                            <input required type="text" className="w-full p-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all" 
-                              value={formData.adresse} onChange={e => setFormData({...formData, adresse: e.target.value})} placeholder="ex: 123 Rue Sainte-Catherine" />
-                          </div>
-                          
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Quartier</label>
-                            <input required type="text" className="w-full p-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500/20 outline-none" 
-                              value={formData.quartier} onChange={e => setFormData({...formData, quartier: e.target.value})} placeholder="ex: Le Plateau" />
-                          </div>
-                          
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Loyer ($ CA)</label>
-                            <input required type="number" className="w-full p-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500/20 outline-none" 
-                              value={formData.loyer} onChange={e => setFormData({...formData, loyer: e.target.value})} placeholder="ex: 1200" />
-                          </div>
+                    <div className="modal-body">
+                      <form id="apt-form" onSubmit={handleSave}>
 
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Lien de l'annonce</label>
-                            <input type="url" className="w-full p-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500/20 outline-none" 
-                              value={formData.url} onChange={e => setFormData({...formData, url: e.target.value})} placeholder="https://..." />
+                        <div className="form-grid">
+                          <div className="form-group full">
+                            <label className="form-label">Adresse complète *</label>
+                            <input required className="form-input" placeholder="123 Rue Sainte-Catherine, Montréal"
+                              value={formData.adresse} onChange={set('adresse')}/>
                           </div>
-
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Type de bien</label>
-                            <select className="w-full p-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500/20 outline-none bg-white"
-                              value={formData.type} onChange={e => setFormData({...formData, type: e.target.value})}>
-                              <option>Chambre (Coloc)</option>
-                              <option>1 1/2 (Studio)</option>
-                              <option>2 1/2</option>
-                              <option>3 1/2 (1 chambre)</option>
-                              <option>4 1/2 (2 chambres)</option>
-                              <option>5 1/2 (3 chambres)</option>
-                            </select>
+                          <div className="form-group">
+                            <label className="form-label">Quartier *</label>
+                            <input required className="form-input" placeholder="Le Plateau, Rosemont…"
+                              value={formData.quartier} onChange={set('quartier')}/>
                           </div>
-
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Meublé ?</label>
-                            <select className="w-full p-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500/20 outline-none bg-white"
-                              value={formData.meuble} onChange={e => setFormData({...formData, meuble: e.target.value})}>
-                              <option>Oui</option>
-                              <option>Semi-meublé (Électros seuls)</option>
-                              <option>Non</option>
-                            </select>
+                          <div className="form-group">
+                            <label className="form-label">Loyer mensuel ($ CA) *</label>
+                            <input required type="number" className="form-input" placeholder="1 400"
+                              value={formData.loyer} onChange={set('loyer')}/>
                           </div>
-
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Charges Incluses ? (Chauffage)</label>
-                            <input type="text" className="w-full p-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500/20 outline-none" 
-                              value={formData.charges} onChange={e => setFormData({...formData, charges: e.target.value})} placeholder="ex: Oui, Tout inclus" />
-                          </div>
-
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Distance Métro / Bus</label>
-                            <input type="text" className="w-full p-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500/20 outline-none" 
-                              value={formData.distance} onChange={e => setFormData({...formData, distance: e.target.value})} placeholder="ex: 5 min à pied" />
-                          </div>
-
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Statut</label>
-                            <select className="w-full p-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500/20 outline-none bg-white"
-                              value={formData.statut} onChange={e => setFormData({...formData, statut: e.target.value})}>
-                              <option>À contacter</option>
-                              <option>Contacté</option>
-                              <option>Visite planifiée</option>
-                              <option>En attente de réponse</option>
-                              <option>Accepté</option>
-                              <option>Refusé</option>
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Nom du Contact</label>
-                            <input type="text" className="w-full p-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500/20 outline-none" 
-                              value={formData.contact} onChange={e => setFormData({...formData, contact: e.target.value})} placeholder="ex: Marie (Proprio)" />
-                          </div>
-
-                          <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Note (sur 5)</label>
-                            <input type="number" min="1" max="5" className="w-full p-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500/20 outline-none" 
-                              value={formData.note} onChange={e => setFormData({...formData, note: e.target.value})} />
-                          </div>
-
-                          <div className="col-span-1 md:col-span-2">
-                            <label className="block text-sm font-medium text-gray-700 mb-1">Commentaires / Notes supplémentaires</label>
-                            <textarea rows="3" className="w-full p-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500/20 outline-none resize-none" 
-                              value={formData.commentaires} onChange={e => setFormData({...formData, commentaires: e.target.value})} placeholder="Qu'est-ce qui est bien ou pas bien ?"></textarea>
+                          <div className="form-group full">
+                            <label className="form-label">URL de l'annonce</label>
+                            <input type="url" className="form-input" placeholder="https://kijiji.ca/…"
+                              value={formData.url} onChange={set('url')}/>
                           </div>
                         </div>
+
+                        <div className="form-section">
+                          <div className="form-section-title">Détails du logement</div>
+                          <div className="form-grid">
+                            <div className="form-group">
+                              <label className="form-label">Type</label>
+                              <select className="form-select" value={formData.type} onChange={set('type')}>
+                                <option>Chambre (Coloc)</option>
+                                <option>1 1/2 (Studio)</option>
+                                <option>2 1/2</option>
+                                <option>3 1/2 (1 chambre)</option>
+                                <option>4 1/2 (2 chambres)</option>
+                                <option>5 1/2 (3 chambres)</option>
+                              </select>
+                            </div>
+                            <div className="form-group">
+                              <label className="form-label">Meublé ?</label>
+                              <select className="form-select" value={formData.meuble} onChange={set('meuble')}>
+                                <option>Oui</option>
+                                <option>Semi-meublé (Électros seuls)</option>
+                                <option>Non</option>
+                              </select>
+                            </div>
+                            <div className="form-group">
+                              <label className="form-label">Charges incluses</label>
+                              <input className="form-input" placeholder="Oui / Tout inclus / Non"
+                                value={formData.charges} onChange={set('charges')}/>
+                            </div>
+                            <div className="form-group">
+                              <label className="form-label">Distance transport</label>
+                              <input className="form-input" placeholder="5 min à pied du métro"
+                                value={formData.distance} onChange={set('distance')}/>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="form-section">
+                          <div className="form-section-title">Suivi & évaluation</div>
+                          <div className="form-grid">
+                            <div className="form-group">
+                              <label className="form-label">Statut</label>
+                              <select className="form-select" value={formData.statut} onChange={set('statut')}>
+                                {STATUTS.map(s => <option key={s}>{s}</option>)}
+                              </select>
+                            </div>
+                            <div className="form-group">
+                              <label className="form-label">Contact (propriétaire / agence)</label>
+                              <input className="form-input" placeholder="Marie — proprio"
+                                value={formData.contact} onChange={set('contact')}/>
+                            </div>
+                            <div className="form-group">
+                              <label className="form-label">Note</label>
+                              <StarPicker value={formData.note} onChange={v => setFormData(d => ({...d, note: v}))}/>
+                            </div>
+                            <div className="form-group full">
+                              <label className="form-label">Commentaires</label>
+                              <textarea className="form-textarea" placeholder="Points positifs, négatifs, impressions…"
+                                value={formData.commentaires} onChange={set('commentaires')}/>
+                            </div>
+                          </div>
+                        </div>
+
                       </form>
                     </div>
-                    
-                    <div className="p-5 border-t border-gray-100 bg-gray-50 flex justify-end gap-3">
-                      <button type="button" onClick={() => setIsModalOpen(false)} className="px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-200 rounded-xl transition-colors">
-                        Annuler
-                      </button>
-                      <button type="submit" form="add-form" className="px-5 py-2.5 text-sm font-medium text-white bg-gray-900 hover:bg-gray-800 rounded-xl transition-colors flex items-center gap-2">
-                        <CheckCircle2 size={16} /> Enregistrer l'appartement
+                    <div className="modal-foot">
+                      <button type="button" className="btn-cancel" onClick={() => setIsModalOpen(false)}>Annuler</button>
+                      <button type="submit" form="apt-form" className="btn-save">
+                        <CheckCircle2 size={15}/> Enregistrer
                       </button>
                     </div>
                   </div>
@@ -455,8 +695,14 @@
           );
         }
 
-        const root = createRoot(document.getElementById('root'));
-        root.render(<App />);
+        createRoot(document.getElementById('root')).render(<App/>);
+    </script>
+    <script>
+      window.addEventListener('error', e => {
+        const el = document.getElementById('error-log');
+        el.style.display = 'block';
+        el.textContent = 'Erreur : ' + e.message;
+      });
     </script>
 </body>
 </html>
